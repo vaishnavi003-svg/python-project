@@ -1,0 +1,113 @@
+# bank_simulation.py
+# Simple Bank Account Simulation for beginners
+
+class Account:
+    def _init_(self, owner: str, initial_balance: float = 0.0):
+        self.owner = owner
+        # keep balance "private" by convention
+        self._balance = float(initial_balance)
+
+    def deposit(self, amount: float) -> None:
+        if amount <= 0:
+            raise ValueError("Deposit amount must be positive.")
+        self._balance += amount
+        print(f"Deposited ₹{amount:.2f}. New balance: ₹{self._balance:.2f}")
+
+    def withdraw(self, amount: float) -> None:
+        if amount <= 0:
+            raise ValueError("Withdrawal amount must be positive.")
+        if amount > self._balance:
+            raise ValueError("Insufficient funds.")
+        self._balance -= amount
+        print(f"Withdrew ₹{amount:.2f}. New balance: ₹{self._balance:.2f}")
+
+    def get_balance(self) -> float:
+        return self._balance
+
+    def _str_(self):
+        return f"Account(owner={self.owner}, balance=₹{self._balance:.2f})"
+
+
+def find_account(accounts: dict, name: str):
+    # returns Account object or None
+    return accounts.get(name.lower())
+
+
+def main():
+    print("Welcome to the Simple Bank Account Simulator!\n")
+    accounts = {}  # maps lowercase owner name -> Account
+
+    while True:
+        print("\nMenu:")
+        print("1. Create account")
+        print("2. Deposit")
+        print("3. Withdraw")
+        print("4. Check balance")
+        print("5. List accounts")
+        print("0. Exit")
+
+        choice = input("Choose an option: ").strip()
+        if choice == "0":
+            print("Thank you for using the simulator. Goodbye!")
+            break
+
+        try:
+            if choice == "1":
+                name = input("Enter account owner name: ").strip()
+                if not name:
+                    print("Name cannot be empty.")
+                    continue
+                key = name.lower()
+                if key in accounts:
+                    print("An account with that name already exists.")
+                    continue
+                initial = input("Initial deposit (leave empty for 0): ").strip()
+                initial_amount = float(initial) if initial else 0.0
+                accounts[key] = Account(name, initial_amount)
+                print(f"Account created for {name} with balance ₹{initial_amount:.2f}.")
+
+            elif choice == "2":
+                name = input("Account owner name: ").strip()
+                acct = find_account(accounts, name)
+                if not acct:
+                    print("Account not found.")
+                    continue
+                amt = float(input("Enter deposit amount: ").strip())
+                acct.deposit(amt)
+
+            elif choice == "3":
+                name = input("Account owner name: ").strip()
+                acct = find_account(accounts, name)
+                if not acct:
+                    print("Account not found.")
+                    continue
+                amt = float(input("Enter withdrawal amount: ").strip())
+                acct.withdraw(amt)
+
+            elif choice == "4":
+                name = input("Account owner name: ").strip()
+                acct = find_account(accounts, name)
+                if not acct:
+                    print("Account not found.")
+                    continue
+                print(f"Balance for {acct.owner}: ₹{acct.get_balance():.2f}")
+
+            elif choice == "5":
+                if not accounts:
+                    print("No accounts created yet.")
+                else:
+                    print("Accounts:")
+                    for a in accounts.values():
+                        print(" -", a)
+
+            else:
+                print("Invalid choice. Please enter a number from the menu.")
+
+        except ValueError as ve:
+            print("Error:", ve)
+        except Exception as e:
+            print("An unexpected error occurred:", e)
+
+
+if _name_ == "_main_":
+    main()
